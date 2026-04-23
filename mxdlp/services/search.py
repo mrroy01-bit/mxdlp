@@ -2,6 +2,8 @@ from urllib.parse import urljoin
 
 import requests
 
+from mxdlp.utils.headers import get_headers
+
 
 class MXSearch:
     BASE_URL = "https://api.mxplayer.in/v1/web/search/resultv2"
@@ -12,8 +14,17 @@ class MXSearch:
 
     def fetch(self):
         params = {"query": self.query}
+        headers = get_headers()
+        headers["Content-Type"] = "application/json"
+
         try:
-            res = requests.post(self.BASE_URL, params=params, json={}, timeout=15)
+            res = requests.post(
+                self.BASE_URL,
+                params=params,
+                json={},
+                headers=headers,
+                timeout=15,
+            )
             res.raise_for_status()
             data = res.json()
             return self.parse(data)

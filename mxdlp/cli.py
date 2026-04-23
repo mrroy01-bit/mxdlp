@@ -184,6 +184,11 @@ def main():
             source_count = len(engine.urls)
             print_status(f"Indexing {source_count} MX backend source(s)...")
             results = engine.fetch()
+            if engine.last_errors:
+                print_warning(
+                    f"Skipped {len(engine.last_errors)} source(s) that failed. "
+                    f"First error: {engine.last_errors[0]}"
+                )
         except RuntimeError as exc:
             print_error(str(exc))
             parser.exit(1)
@@ -200,7 +205,13 @@ def main():
         if MXCatalogEngine.looks_like_catalog_url(args.url):
             try:
                 print_warning("Catalog page detected. Switching to backend indexing mode for this URL.")
-                results = MXCatalogEngine([args.url]).fetch()
+                engine = MXCatalogEngine([args.url])
+                results = engine.fetch()
+                if engine.last_errors:
+                    print_warning(
+                        f"Skipped {len(engine.last_errors)} source(s) that failed. "
+                        f"First error: {engine.last_errors[0]}"
+                    )
             except RuntimeError as exc:
                 print_error(str(exc))
                 parser.exit(1)

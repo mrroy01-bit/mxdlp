@@ -1,10 +1,14 @@
-import json
 import re
 from urllib.parse import urljoin, urlparse
 
 import requests
 
 from mxdlp.utils.headers import get_headers
+from mxdlp.utils.mxhtml import (
+    extract_anchor_links,
+    extract_best_title_from_html,
+    extract_next_data,
+)
 
 
 class MXCatalogEngine:
@@ -20,6 +24,7 @@ class MXCatalogEngine:
 
     def __init__(self, urls):
         self.urls = self.normalize_urls(urls)
+        self.last_errors = []
 
     @classmethod
     def backend(cls):
@@ -54,20 +59,34 @@ class MXCatalogEngine:
     def fetch(self):
         results = []
         seen_urls = set()
+        errors = []
 
         for source_url in self.urls:
-            data = self.fetch_next_data(source_url)
-            source_name = self.extract_source_name(data, source_url)
+            try:
+                payload = self.fetch_page_payload(source_url)
+            except RuntimeError as exc:
+                errors.append(str(exc))
+                continue
 
-            for item in self.extract_results(data, source_name):
+            source_name = self.extract_source_name(payload, source_url)
+
+            for item in self.extract_results(payload, source_name):
                 if item["url"] in seen_urls:
                     continue
                 seen_urls.add(item["url"])
                 results.append(item)
 
+        self.last_errors = errors
+        if not results and errors:
+            if len(errors) == 1:
+                raise RuntimeError(errors[0])
+            raise RuntimeError(
+                f"{len(errors)} MX catalog source(s) failed. First error: {errors[0]}"
+            )
+
         return results
 
-    def fetch_next_data(self, url):
+    def fetch_page_payload(self, url):
         try:
             response = requests.get(url, headers=get_headers(), timeout=30)
             response.raise_for_status()
@@ -81,28 +100,36 @@ class MXCatalogEngine:
                 f"Unable to reach MX catalog page: {url}"
             ) from exc
 
-        match = re.search(
-            r'<script id="__NEXT_DATA__" type="application/json">(.*?)</script>',
-            response.text,
-        )
-        if not match:
-            raise RuntimeError(f"NEXT_DATA not found on catalog page: {url}")
+        return {
+            "html": response.text,
+            "next_data": extract_next_data(response.text),
+        }
 
-        return json.loads(match.group(1))
+    def extract_source_name(self, payload, fallback_url):
+        data = payload.get("next_data")
+        if data:
+            page_props = data.get("props", {}).get("pageProps", {})
+            seo_data = page_props.get("seoData", {})
 
-    def extract_source_name(self, data, fallback_url):
-        page_props = data.get("props", {}).get("pageProps", {})
-        seo_data = page_props.get("seoData", {})
+            source_name = (
+                seo_data.get("title")
+                or page_props.get("pageTitle")
+                or page_props.get("title")
+                or page_props.get("heading")
+            )
+            if source_name:
+                return source_name
 
-        return (
-            seo_data.get("title")
-            or page_props.get("pageTitle")
-            or page_props.get("title")
-            or page_props.get("heading")
-            or fallback_url
-        )
+        return extract_best_title_from_html(payload["html"]) or fallback_url
 
-    def extract_results(self, data, source_name):
+    def extract_results(self, payload, source_name):
+        data = payload.get("next_data")
+        if data:
+            return self.extract_results_from_next_data(data, source_name)
+
+        return self.extract_results_from_html(payload["html"], source_name)
+
+    def extract_results_from_next_data(self, data, source_name):
         page_props = data.get("props", {}).get("pageProps", {})
         results = []
         seen_urls = set()
@@ -123,6 +150,28 @@ class MXCatalogEngine:
                     walk(entry)
 
         walk(page_props)
+        return results
+
+    def extract_results_from_html(self, html, source_name):
+        results = []
+        seen_urls = set()
+
+        for path, title in extract_anchor_links(html):
+            url = urljoin(self.SITE_URL, path)
+            if not self.is_title_url(url) or url in seen_urls:
+                continue
+
+            seen_urls.add(url)
+            results.append({
+                "title": title,
+                "url": url,
+                "type": self.format_type(self.infer_type_from_url(url)),
+                "year": None,
+                "language": None,
+                "description": None,
+                "source": source_name,
+            })
+
         return results
 
     def to_result(self, node, source_name):
