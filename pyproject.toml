@@ -1,0 +1,53 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mx-dlp"
+dynamic = ["version"]
+description = "Premium MX Player downloader CLI"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [
+  { name = "mx-dlp contributors" }
+]
+keywords = ["mxplayer", "downloader", "cli", "video", "pipx"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: End Users/Desktop",
+  "License :: Other/Proprietary License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Multimedia :: Video",
+  "Topic :: Utilities"
+]
+dependencies = [
+  "requests>=2.31,<3"
+]
+
+[project.optional-dependencies]
+dev = [
+  "build>=1.2.2",
+  "twine>=5.1.1"
+]
+binary = [
+  "pyinstaller>=6.6,<7"
+]
+
+[project.scripts]
+mx-dlp = "mxdlp.cli:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "mxdlp.__version__" }
+
+[tool.setuptools.packages.find]
+include = ["mxdlp*"]
+
+[tool.pyinstaller]
+console = true
+onefile = true
+name = "mx-dlp"
