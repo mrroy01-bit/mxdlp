@@ -42,7 +42,7 @@ def rule(label="", char="="):
 
 def print_banner():
     print(style(rule("MX-DLP", "="), BLUE, BOLD))
-    print(style(" Premium MX Player downloader for search-first workflows", DIM))
+    print(style(" Premium MX Player downloader and streamer for search-first workflows", DIM))
     print(style(rule(char="="), BLUE, BOLD))
 
 
@@ -102,6 +102,7 @@ def print_result_card(index, result):
         result.get("type"),
         result.get("year"),
         result.get("language"),
+        result.get("source"),
     ]
     meta_line = " | ".join(str(item) for item in meta if item)
     description = result.get("description")
@@ -116,10 +117,15 @@ def print_result_card(index, result):
     print(style("-" * width, DIM))
 
 
-def print_download_selection(result, quality):
+def print_media_selection(result, quality, action):
     print()
     print(style(rule("AUTO SELECT", "-"), GREEN, BOLD))
     print(_wrap_block(result["title"], " Title   : "))
     print(_wrap_block(result["url"], " URL     : "))
+    print(f"{style(' Action  :', BOLD)} {action}")
     print(f"{style(' Quality :', BOLD)} {quality}")
     print(style(rule(char="-"), GREEN))
+
+
+def print_download_selection(result, quality):
+    print_media_selection(result, quality, "download")

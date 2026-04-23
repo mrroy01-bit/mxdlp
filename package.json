@@ -1,7 +1,7 @@
 {
   "name": "mx-dlp",
-  "version": "0.2.0",
-  "description": "Premium MX Player downloader CLI for npm global installs",
+  "version": "0.3.0",
+  "description": "Premium MX Player downloader and streamer CLI for npm global installs",
   "type": "commonjs",
   "bin": {
     "mx-dlp": "bin/mx-dlp.js"

@@ -3,11 +3,14 @@ import xml.etree.ElementTree as ET
 
 
 class MPDParser:
-    def __init__(self, mpd_url):
+    def __init__(self, mpd_url, headers=None):
         self.mpd_url = mpd_url
+        self.headers = headers or {}
 
     def parse(self):
-        xml = requests.get(self.mpd_url).text
+        response = requests.get(self.mpd_url, headers=self.headers, timeout=30)
+        response.raise_for_status()
+        xml = response.text
         root = ET.fromstring(xml)
 
         ns = {"mpd": "urn:mpeg:dash:schema:mpd:2011"}

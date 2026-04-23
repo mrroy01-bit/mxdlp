@@ -23,13 +23,30 @@ class MXPlayerExtractor(BaseExtractor):
 
         return json.loads(match.group(1))
 
-    def get_mpd(self):
+    def extract_stream_data(self):
         html = self.get_page()
         data = self.extract_next_data(html)
 
         try:
             video = data["props"]["pageProps"]["video"]
             stream = video.get("stream", {})
-            return stream.get("dash") or stream.get("mpd")
+            mpd_url = stream.get("dash") or stream.get("mpd")
+            if not mpd_url:
+                raise KeyError("dash")
+
+            title = (
+                video.get("title")
+                or video.get("name")
+                or data["props"]["pageProps"].get("seoData", {}).get("title")
+                or "MX Player stream"
+            )
+
+            return {
+                "title": title,
+                "mpd_url": mpd_url,
+            }
         except KeyError as exc:
             raise Exception("MPD not found") from exc
+
+    def get_mpd(self):
+        return self.extract_stream_data()["mpd_url"]
