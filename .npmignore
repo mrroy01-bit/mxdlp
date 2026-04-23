@@ -1,0 +1,8 @@
+**/__pycache__/
+*.pyc
+.venv/
+.codex
+.github/
+mxdlp.egg-info/
+dist/
+build/

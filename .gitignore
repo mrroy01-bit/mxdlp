@@ -1,10 +1,17 @@
 # Byte-compiled / optimized / DLL files
 __pycache__/
+**/__pycache__/
 *.py[cod]
 *$py.class
 
 # C extensions
 *.so
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
 
 # Distribution / packaging
 .Python
@@ -22,6 +29,9 @@ var/
 *.egg-info/
 .installed.cfg
 *.egg
+
+# PyInstaller
+*.spec
 
 # Installer logs
 pip-log.txt
@@ -43,6 +53,9 @@ coverage.xml
 # Jupyter Notebook
 .ipynb_checkpoints
 
+# Ruff / lint caches
+.ruff_cache/
+
 # pyenv
 .python-version
 
@@ -59,8 +72,17 @@ poetry.lock
 # Pyre type checker
 .pyre/
 
-# VS Code
+# Editors / IDEs
 .vscode/
+.idea/
+.fleet/
+
+# Node / npm
+node_modules/
+npm-packages/
+*.tgz
+.npm/
+.pnpm-store/
 
 # Mac
 .DS_Store
@@ -77,6 +99,3 @@ Desktop.ini
 
 # Logs
 *.log
-
-# Scripts
-scripts/*.sh

@@ -46,22 +46,41 @@ jobs:
       - name: Publish to PyPI
         uses: pypa/gh-action-pypi-publish@release/v1
 
+  publish-npm:
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          registry-url: "https://registry.npmjs.org"
+      - name: Publish to npm
+        run: npm publish --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
   build-binaries:
     needs: build-python
     strategy:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-latest
-            artifact_name: mx-dlp-linux
-            binary_path: dist/mx-dlp
-          - os: macos-latest
-            artifact_name: mx-dlp-macos
-            binary_path: dist/mx-dlp
-          - os: windows-latest
-            artifact_name: mx-dlp-windows
-            binary_path: dist/mx-dlp.exe
-    runs-on: ${{ matrix.os }}
+          - runner: ubuntu-latest
+            artifact_name: mx-dlp-linux-x64
+            binary_name: mx-dlp-linux-x64
+            binary_path: dist/mx-dlp-linux-x64
+          - runner: macos-13
+            artifact_name: mx-dlp-macos-x64
+            binary_name: mx-dlp-macos-x64
+            binary_path: dist/mx-dlp-macos-x64
+          - runner: windows-latest
+            artifact_name: mx-dlp-windows-x64.exe
+            binary_name: mx-dlp-windows-x64
+            binary_path: dist/mx-dlp-windows-x64.exe
+    runs-on: ${{ matrix.runner }}
     permissions:
       contents: read
     steps:
@@ -76,6 +95,8 @@ jobs:
       - name: Build standalone binary
         shell: bash
         run: ./scripts/build-binary.sh
+        env:
+          MX_DLP_BINARY_NAME: ${{ matrix.binary_name }}
       - name: Upload binary artifact
         uses: actions/upload-artifact@v4
         with:

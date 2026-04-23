@@ -1,0 +1,35 @@
+{
+  "name": "mx-dlp",
+  "version": "0.2.0",
+  "description": "Premium MX Player downloader CLI for npm global installs",
+  "type": "commonjs",
+  "bin": {
+    "mx-dlp": "bin/mx-dlp.js"
+  },
+  "files": [
+    "bin/",
+    "scripts/npm/",
+    "main.py",
+    "mxdlp/**/*.py",
+    "README.md",
+    "pyproject.toml"
+  ],
+  "scripts": {
+    "prepack": "node scripts/npm/check-version.js"
+  },
+  "keywords": [
+    "mxplayer",
+    "downloader",
+    "cli",
+    "stream",
+    "video",
+    "npm"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "license": "UNLICENSED"
+}

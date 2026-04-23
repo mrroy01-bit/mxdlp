@@ -25,6 +25,86 @@ python3 -m pip install mx-dlp
 mx-dlp --help
 ```
 
+### npm global install
+
+```bash
+npm install -g mx-dlp
+mx-dlp --help
+```
+
+Note:
+
+- the npm package runs the Python CLI from this project
+- Python 3 must be installed on the machine for the npm package to work
+- if you want no Python dependency, use the standalone binary release instead
+
+### Use in a Node.js project
+
+Install inside your Node.js app:
+
+```bash
+npm install mx-dlp
+```
+
+Then call the CLI from your Node code with `child_process`.
+
+Simple example:
+
+```js
+import { execSync } from "node:child_process";
+
+execSync('npx mx-dlp --search "cricket" --number 5', {
+  stdio: "inherit",
+});
+```
+
+Recommended example with `spawn`:
+
+```js
+import { spawn } from "node:child_process";
+
+const child = spawn("npx", ["mx-dlp", "--search", "cricket", "--number", "5"], {
+  stdio: "inherit",
+  shell: process.platform === "win32",
+});
+
+child.on("close", (code) => {
+  console.log(`mx-dlp finished with code ${code}`);
+});
+```
+
+Download a stream URL from Node.js:
+
+```js
+import { spawn } from "node:child_process";
+
+const mxdlp = spawn(
+  "npx",
+  [
+    "mx-dlp",
+    "--url",
+    "https://www.mxplayer.in/movie/watch-varisu-hindi-movie-online-04c78559cceaaa49ec1ce2764a5cd331",
+    "--quality",
+    "720p",
+  ],
+  {
+    stdio: "inherit",
+    shell: process.platform === "win32",
+  },
+);
+
+mxdlp.on("close", (code) => {
+  console.log(`download finished with code ${code}`);
+});
+```
+
+Important notes for Node.js users:
+
+- `mx-dlp` is a CLI tool, not a native JavaScript SDK
+- in Node.js projects, the normal pattern is to run it with `npx mx-dlp ...` or the installed binary
+- the npm package currently requires Python 3 on the machine
+- output files are written to the current working directory unless you run the command from another folder
+
 ### Run as a module
 
 ```bash
@@ -61,6 +141,12 @@ Install once:
 
 ```bash
 pipx install mx-dlp
+```
+
+Or with npm:
+
+```bash
+npm install -g mx-dlp
 ```
 
 Then call it from any folder on your machine:
@@ -199,6 +285,23 @@ After publishing:
 pipx install mx-dlp
 ```
 
+## Publish To npm
+
+1. Make sure `package.json` version matches `mxdlp/__init__.py`
+2. Log in to npm
+3. Publish the package
+
+```bash
+npm login
+npm publish --access public
+```
+
+After publishing:
+
+```bash
+npm install -g mx-dlp
+```
+
 ## Standalone Binary
 
 Build a single-file executable with no Python required on the target machine:
@@ -219,6 +322,7 @@ The repository includes a GitHub Actions workflow that can:
 
 - build wheels and sdists
 - publish to PyPI on tagged releases
+- publish the npm package on tagged releases
 - attach standalone binaries to a GitHub release
 
 Tag example:
